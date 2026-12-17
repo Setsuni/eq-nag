@@ -20,6 +20,7 @@ const ArrayUtilities = require( '../utilities/arrays' );
 const FileMonitor = require( '../utilities/file-monitor' );
 const { parseConditionValues } = require( '../utilities/condition-values' );
 const perf = require( '../utilities/perf' );
+const { ClockOffsetTracker } = require( '../utilities/clock-offset' );
 const TriggerPrefilter = require( '../utilities/trigger-prefilter' );
 const { detectPersonaClassCode, detectOwnWhoClassCode } = require( '../utilities/persona-class' );
 const captureZoneTriggerId = require( '../data/predefined-triggers/capture-zone.json' ).triggerId;
@@ -204,6 +205,8 @@ let onTriggerGenCompleteHandlers = [];
 let triggerGenComplete = false;
     
 let rgxTimestamp = /^\[(.*?)\]\s*/i;
+/** Learns the constant offset between the log clock and Nag's clock (time zone data mismatch). */
+const clockOffsetTracker = new ClockOffsetTracker();
 const rgxRandomRoll = /^\*\*A Magic Die is rolled by (?<player>.+?)\. It could have been any number from (?<min>\d+) to (?<max>\d+), but this time it turned up a (?<roll>\d+)\./;
 
 /** @type {LogList[]} */
@@ -259,6 +262,8 @@ function toLowerCached( value ) {
  */
 function startParsingLogFile( logPath, startLogPosition ) {
     
+    clockOffsetTracker.reset();
+
     fileMonitor.monitorLines( ( lines ) => {
         // let start = performance.now();
 
@@ -2385,6 +2390,12 @@ function parseLogEntries( raw, simulating, padTime ) {
         } else if ( padTime > 0 )
             timestamp = new Date( timestamp.getTime() + ( padTime * 1000 ) );
     
+        // Only live lines have no padTime: a simulation shifts old lines to now, so it must not
+        // teach the offset.  From here on the time is on Nag's clock, so timers need no correction.
+        if ( padTime === undefined && clockOffsetTracker.observe( timestamp.getTime(), Date.now() ) !== 0 ) {
+            timestamp = new Date( timestamp.getTime() + clockOffsetTracker.offsetMs );
+        }
+
         let log = raw.replace( rgxTimestamp, '' );
 
         if ( !simulating && log.startsWith( '**A Magic Die' ) ) {
