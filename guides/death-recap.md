@@ -58,4 +58,4 @@ Live servers now put `~ ` in front of your name on emotes. Nag 0.2.27 fixes the 
 
 ## Show it from a trigger
 
-A trigger can open the recap too. Use the **Display Death Recap** action. The [Documentation]({{ '/documentation/' | relative_url }}) lists every action.
+A trigger can open the recap too. Give it a **Features** action. Then select **Death Recap** in the **Feature** list. See [Features]({{ '/triggers/actions#features' | relative_url }}) in the Actions reference. The [Documentation]({{ '/documentation/' | relative_url }}) lists every action.
