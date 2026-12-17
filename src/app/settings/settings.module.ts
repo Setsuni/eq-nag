@@ -14,6 +14,8 @@ import { WebComponentsModule } from '../web-components/web-components.module';
 import { NgxMatTimepickerModule } from 'ngx-mat-timepicker';
 import { CombatStatisticsComponent } from './combat-statistics/combat-statistics.component';
 import { LogFileComponent } from './log-file/log-file.component';
+import { SoundLibraryComponent } from './sound-library/sound-library.component';
+import { WhenVisibleDirective } from './sound-library/when-visible.directive';
 
 @NgModule({
     imports: [
@@ -35,6 +37,8 @@ import { LogFileComponent } from './log-file/log-file.component';
         CombatStatisticsComponent,
         SettingsComponent,
         LogFileComponent,
+        SoundLibraryComponent,
+        WhenVisibleDirective,
     ],
     exports: [
         CombatStatisticsComponent,

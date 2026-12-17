@@ -288,6 +288,12 @@
         </div>
     </section>
 
+    <section class="pane" [class.pane-hidden]="section !== 'sounds'">
+        <h2 class="pane-title">Sounds</h2>
+        <p class="pane-note">The sounds stored in Nag. This page only shows information; it does not change any sound or trigger.</p>
+        <app-sound-library *ngIf="section === 'sounds'"></app-sound-library>
+    </section>
+
     <section class="pane" [class.pane-hidden]="section !== 'sharing'">
         <h2 class="pane-title">Sharing
             <button mat-icon-button color="accent" (click)="showVerifiedUserInfo()" *ngIf="trustedAuthor"><mat-icon class="material-icons-outlined">verified_user</mat-icon></button>

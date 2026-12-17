@@ -4,6 +4,7 @@ import { UpdateInfo } from 'electron-updater';
 import { Observable, Observer, ReplaySubject, Subject } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { DataTickModel, DkpEntryModel, TriggerModel, OverlayWindowModel, ActionTypes, FocusEffectSettings, CharacterModel, BasicError, TriggerFolder, FileModel, Tag, AuthorModel, PackageFileModel, TriggerPackageMetaModel, TriggerPackageVersion, FctStylesModel, OverlayBoundsChangedEventArgs, DialogEventArgs, QuickShareMetaModel, LogFileLocation, IpcMessage, DeathRecapPreferences, QuickShareAuthorListTypes, Progress, QuitFailureData, DuplicateTriggerAction, ScrapedSpell, ScrapedClickEffect, TriggerParseHistoryModel, SimulationProgress, FctCombatGroup, CombatTypes, StylePropertiesModel, CombatAnimations, TriggersProfileModel, ConsoleMessageModel, LogTypes, ServerCombatModel, ProgressModel, ServerConsoleMessage, ChatRoomLinkReceivedEventArgs, RenderTokenModel, TokenChangeModel, ShareInstallResult, SanitizedQuickShare, PushRecapPreferences, ShareFilePayload, ShareFileReadResult, ShareFileSaveResult, PushRecapSummary, PushScanProgress, PushScanStatus, PushTabView, PushScanPickedFile } from './core.model';
+import { ISoundLibrary } from './settings/sound-library/sound-library.model';
 import { GinaConfiguration, GinaTriggerGroups } from './gina.model';
 import { ColorUtility } from './utilities';
 import { nagId } from './core/nag-id.util';
@@ -2209,6 +2210,45 @@ export class IpcService {
 
         return obs;
     }
+
+
+
+
+
+
+
+
+
+
+    /**
+     * Gets the stored sounds with their format, size and the number of triggers that use each one.
+     * Read only.
+     */
+    public getSoundLibrary(): Observable<ISoundLibrary> {
+        const obs: Observable<ISoundLibrary> = new Observable<ISoundLibrary>( ( observer: Observer<ISoundLibrary> ) => {
+
+            window.api.ipc.invoke<ISoundLibrary>( 'sound-library:get', null )
+                .then( library => {
+                    this.ngZone.run( () => {
+                        observer.next( library );
+                        observer.complete();
+                    } );
+                } )
+                .catch( error => this.ngZone.run( () => observer.error( error ) ) );
+
+        } );
+
+        return obs;
+    }
+
+
+
+
+
+
+
+
+
 
     public importPackageFile( file: PackageFileModel ): Observable<string> {
         let obs: Observable<string> = new Observable<string>( ( observer: Observer<string> ) => {

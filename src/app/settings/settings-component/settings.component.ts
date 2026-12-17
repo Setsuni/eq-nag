@@ -70,6 +70,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         { id: 'characters', label: 'Characters & log' },
         { id: 'overlays', label: 'Overlays' },
         { id: 'sound', label: 'Sound & voice' },
+        { id: 'sounds', label: 'Sounds' },
         { id: 'sharing', label: 'Sharing' },
         { id: 'rolls', label: 'Roll tracker' },
         { id: 'death', label: 'Death recap' },

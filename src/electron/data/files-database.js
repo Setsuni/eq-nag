@@ -16,6 +16,7 @@ const { MediaTypes, FileModel, PackageFileModel } = require( './models/trigger' 
 const { hashFileData, resolvePackageFileId } = require( './package-file-ids' );
 const { checkSoundFile } = require( '../utilities/sound-files' );
 const { soundShareLimits } = require( '../utilities/share-limits' );
+const { countSoundUsage, buildSoundLibrary } = require( '../utilities/sound-library' );
 const log = require( 'electron-log' );
 
 const eqSpellPages = 63;
@@ -72,8 +73,10 @@ class FilesDatabaseStore extends Store {
      * Attaches store events to ipc main and dispatches react events to the main window.
      * 
      * @param {ForwardRef} mainWindowRef The main window of the application.
+     * @param {{ getAll: () => object[] }} [triggerDatabase] The trigger store, used to count the
+     *     triggers that use each sound on the Sounds page.
      */
-    attachIpcEvents( mainWindowRef ) {
+    attachIpcEvents( mainWindowRef, triggerDatabase ) {
 
         ipcMain.on( 'audio-file:save',
             /**
@@ -114,6 +117,11 @@ class FilesDatabaseStore extends Store {
 
         ipcMain.on( 'audio-file:getData', ( event ) => {
             event.sender.send( 'audio-file:getData', this.getAudioFileData() );
+        } );
+
+        // Read only: the Sounds page lists the stored sounds and never changes them.
+        ipcMain.handle( 'sound-library:get', () => {
+            return this.getSoundLibrary( triggerDatabase?.getAll() ?? [] );
         } );
 
         ipcMain.handle( 'file:importFromPackage', ( event, packageFile ) => {
@@ -533,6 +541,36 @@ class FilesDatabaseStore extends Store {
      */
     getAudioFiles() {
         return _.filter( this.#data.files, f => f.mediaType === MediaTypes.Audio );
+    }
+
+
+
+
+
+
+
+
+
+
+    /**
+     * Returns the rows of the Sounds page: every stored sound with its format, size and the
+     * triggers that use it.  Only the size is read from disk (a stat, never the contents).
+     *
+     * @param {object[]} triggers All triggers, read once to count the usage of each sound.
+     * @returns {{ rows: object[], totalBytes: number, totalSizeText: string }}
+     */
+    getSoundLibrary( triggers ) {
+        return buildSoundLibrary( this.getAudioFiles(), countSoundUsage( triggers ), file => {
+            // A record that points outside the sounds folder is shown but never read or played.
+            if ( !this.isInFilesFolder( file.physicalName ) ) {
+                return null;
+            }
+            try {
+                return fs.statSync( file.physicalName ).size;
+            } catch ( error ) {
+                return null;
+            }
+        } );
     }
 
 

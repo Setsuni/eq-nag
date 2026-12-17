@@ -1,0 +1,40 @@
+<p class="sound-library-note" *ngIf="loadFailed">The sounds could not be loaded.</p>
+
+<ng-container *ngIf="library">
+    <div class="sound-library-header">
+        <span class="sound-library-summary">{{ library.rows.length }} {{ library.rows.length === 1 ? 'sound' : 'sounds' }} &middot; {{ library.totalSizeText }}</span>
+        <span class="spacer"></span>
+        <button type="button" class="chip" [class.on]="!showUnusedOnly" (click)="setFilter( false )">All</button>
+        <button type="button" class="chip" [class.on]="showUnusedOnly" (click)="setFilter( true )">Unused ({{ unusedCount }})</button>
+    </div>
+
+    <p class="sound-library-note" *ngIf="library.rows.length === 0">No sounds are stored yet.</p>
+    <p class="sound-library-note" *ngIf="library.rows.length > 0 && visibleRows.length === 0">Every sound is used by a trigger.</p>
+
+    <table class="sound-library-table" *ngIf="visibleRows.length > 0">
+        <thead>
+            <tr>
+                <th><button type="button" class="sort-button" [class.on]="!sortBySize" (click)="setSortBySize( false )">Sound</button></th>
+                <th>Format</th>
+                <th class="number"><button type="button" class="sort-button" [class.on]="sortBySize" (click)="setSortBySize( true )">Size</button></th>
+                <th class="number">Length</th>
+                <th>Used by</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of visibleRows; trackBy: trackByFileId" (appWhenVisible)="onRowVisible( row )">
+                <td class="name">{{ row.name }}</td>
+                <td>{{ row.format }}</td>
+                <td class="number">{{ row.sizeText }}</td>
+                <td class="number">{{ getLengthText( row ) }}</td>
+                <td [class.unused]="row.usedByCount === 0" [attr.title]="getUsedByTooltip( row )">{{ getUsedByText( row ) }}</td>
+                <td class="play">
+                    <button type="button" class="play-button" [disabled]="!row.canPlay" [attr.aria-label]="playingSoundId === row.fileId ? 'Stop' : 'Play'" (click)="togglePreview( row )">
+                        <span *ngIf="playingSoundId === row.fileId">&#9632;</span><span *ngIf="playingSoundId !== row.fileId">&#9654;</span>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</ng-container>

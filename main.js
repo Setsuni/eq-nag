@@ -1333,7 +1333,7 @@ app.whenReady().then( () => {
     winManager.attachIpcEvents( mainWindowRef, overlayDatabase, userPreferences, characterDatabase );
     dkpDatabase.attachIpcEvents( mainWindowRef, sendTick );
     combatDatabase.attachIpcEvents( mainWindowRef, sendTick );
-    fileDatabase.attachIpcEvents( mainWindowRef );
+    fileDatabase.attachIpcEvents( mainWindowRef, triggerDatabase );
     triggerDatabase.attachIpcEvents( mainWindowRef, sendTick, fileDatabase, userPreferences, overlayDatabase );
     overlayDatabase.attachIpcEvents( mainWindowRef, sendTick, triggerDatabase, userPreferences );
     characterDatabase.attachIpcEvents( mainWindowRef, sendTick );
