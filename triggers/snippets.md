@@ -3,7 +3,7 @@ title: Snippets and variables
 parent: "Triggers & Regex"
 grand_parent: Documentation
 nav_order: 5
-applies_to: "0.2.31"
+applies_to: "0.2.32"
 last_verified: 2026-12-16
 ---
 
@@ -19,7 +19,8 @@ This page has one entry for each snippet. Try any of them in the tester on [Rege
 | [{% include chip.html k="cap" n="1" g="Aa" t="{S1}" %}](#snip-s) | Capture | Grabs text | The grabbed text |
 | [{% include chip.html k="cap" n="2" g="#" t="{N1}" %}](#snip-n) | Capture | Grabs a whole number, with optional checks | The number |
 | [{% include chip.html k="cap" n="3" g="&#9201;" t="{TS}" %}](#snip-ts) | Capture | Grabs a duration | The duration, such as `2m 30s` |
-| [{% include chip.html k="out" g="&para;" t="{L}" %}](#snip-l) | Output only | Not for phrases | The text the phrase matched |
+| [{% include chip.html k="out" g="&para;" t="{L}" %}](#snip-l) | Output only | Not for capture phrases | The whole log line, without the `[timestamp]` |
+| [{% include chip.html k="out" g="&#8986;" t="{LOGTIME}" %}](#snip-logtime) | Output only | Not for phrases | The time of the log line, as `HH:mm:ss` |
 | [{% include chip.html k="cap" n="1" g="Aa" t="{LN}" %}](#snip-ln) | Capture | Matches a name in a List action | Not for text |
 | [{% include chip.html k="val" g="+" t="+{Counter}" %}](#snip-counter) | Value | Not for phrases | A counter's current value |
 | [{% include chip.html k="val" g="$" t="${Variable}" %}](#snip-var) | Value or capture | A stored variable's values | A stored variable, else a named group |
@@ -140,12 +141,12 @@ Shown      Floor in 2m 30s
 {: .nag-doesnot }
 **Does not** start a timer from ordinary words such as "soon". Nag expands only the first `{TS}` in a phrase. In a **Show text** action, `{TS}` is the **Duration** setting of the action, not the captured time. This is because Show text is not a timer.
 
-## {L}: the matched log text {#snip-l}
+## {L}: the whole log line {#snip-l}
 
 {% include chip.html k="out" g="&para;" t="{L}" %} Output only.
 
-- **What it is:** The text the phrase matched. For a plain-text phrase, or a regex that starts with `^` and ends with `$`, that is the whole line.
-- **Where you can use it:** Show text, Speak, Clipboard and the other text fields. Never in a phrase.
+- **What it is:** The whole log line, without the `[timestamp]`. Before 0.2.32, `{L}` gave only the part that the phrase matched. To get only the part that the phrase matched, write `${0}`.
+- **Where you can use it:** Show text, Speak, Clipboard and the other text fields. It also works in End Early, worn-off and counter-reset phrases. Nag matches the line as literal text there. Never in a capture phrase.
 
 ```
 Log line   Fizzlethorp tells you, 'need a port'
@@ -154,8 +155,31 @@ Text       Heard: {L}
 Shown      Heard: Fizzlethorp tells you, 'need a port'
 ```
 
+To use only the part that the phrase matched, write `${0}`:
+
+```
+Log line   Fizzlethorp tells you, 'need a port'
+Phrase     tells you, '{S2}'$
+Text       Matched: ${0}
+Shown      Matched: tells you, 'need a port'
+```
+
 {: .nag-doesnot }
-**Does not** include the `[timestamp]`. For an unanchored regex it only includes the part of the line that matched, not the rest.
+**Does not** include the `[timestamp]`. `{L}` gives the rest of the line too, also when the phrase does not start with `^`.
+
+## {LOGTIME}: the time of the log line {#snip-logtime}
+
+{% include chip.html k="out" g="&#8986;" t="{LOGTIME}" %} Output only. New in 0.2.32.
+
+- **What it is:** The time of the log line that fired the trigger, as `HH:mm:ss`. It uses the 24-hour clock, like the game.
+- **Where you can use it:** the text fields. Never in a phrase.
+
+```
+Text    Pull at {LOGTIME}
+Shown   Pull at 21:04:37
+```
+
+The time comes from the log line, not from your PC clock. If you use Simulate Log, you see the time of the simulated line. A timer's ended text shows the time the timer started.
 
 ## {LN} and {L1}: List action names {#snip-ln}
 
@@ -213,8 +237,10 @@ Variables Nag keeps for you: `${Character}` is your character name, `${CurrentZo
 
 `${deltaTime}` is a special value for text in **Sequential** triggers, for example in Show text. It is the number of milliseconds since the previous phrase in the sequence matched. It is 0 on the first phrase. Use it only in text. In a regex phrase, Nag reads it as a stored variable named `deltaTime`. This variable never has a value, so the phrase never matches.
 
+**Ignore Case.** Since 0.2.32, a stored variable in a regex phrase follows the **Ignore Case** setting of the phrase. When **Ignore Case** is on, a stored value matches in any letter case. If one stored value has the exact spelling of the log text, Nag uses that value. The named group then holds the stored spelling. When **Ignore Case** is off, the text must match the stored value exactly. A plain-text phrase always ignores case.
+
 {: .nag-doesnot }
-**Does not** ignore case in a regex phrase. The stored value must match exactly, even when **Ignore Case** is on. A plain-text phrase always ignores case. A variable with no stored value never matches, in both kinds of phrase. In a plain-text phrase, Nag tries a maximum of 1000 combinations of values. If a phrase needs more, the Console shows a message.
+**Does not** match a stored value in other letter case when **Ignore Case** is off. A variable with no stored value never matches, in both kinds of phrase. In a plain-text phrase, Nag tries a maximum of 1000 combinations of values. If a phrase needs more, the Console shows a message.
 
 ## {1}, #{1} and ${1}: numbered groups {#snip-index}
 

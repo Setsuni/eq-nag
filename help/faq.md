@@ -66,6 +66,43 @@ Live servers now word the death message differently. Nag 0.2.27 understands both
 Before 0.2.27, Nag sometimes misread times written in words. "10 minutes" became a 10-second timer, for example. Nag now reads times like "5m", "10 min", "1h30m" and "1:30" correctly. Update Nag.
 </details>
 
+<details id="timer-hour-off" markdown="1">
+<summary>My timers are one hour off, or end at once</summary>
+
+**What you see**
+
+- A timer ends one hour too early. It can end the moment it starts.
+- A timer runs one hour too long.
+- This can start after a time zone rule change.
+
+**Why it happens**
+
+- EverQuest writes the time of each log line in the local time of Windows.
+- Nag has its own copy of the time zone rules. It comes with the app.
+- After a rule change, Windows can have the new rules while the Nag copy is old.
+- The two clocks then differ, usually by one hour.
+- Nag reads the time of each log line wrong by that difference.
+
+**What Nag 0.2.32 does**
+
+- Nag compares the time in the log lines with its own clock.
+- If the difference stays the same for a few lines over about 10 seconds, Nag keeps it.
+- Nag then removes the difference from each new log line. Timers run for the right time.
+- Nag corrects only differences in steps of 15 minutes. All time zone differences are such steps.
+- Nag uses live lines only. A burst of old lines is not treated as a time zone problem.
+- Simulate Log is not changed.
+
+**What you can check**
+
+1. Open the Windows Settings. Go to **Time and language**, then **Date and time**.
+2. Make sure the time zone is correct for where you are.
+3. Turn on **Set time automatically**.
+4. Turn on **Set time zone automatically**, or choose the zone yourself.
+5. Click **Sync now**.
+
+If a timer is still wrong after 30 seconds, tell us in the [Discord](https://discord.gg/e3Z8PR8EXE) help channel. Say which time zone Windows shows.
+</details>
+
 <details id="allakhazam" markdown="1">
 <summary>The Allakhazam option is gone</summary>
 
