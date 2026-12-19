@@ -3,8 +3,8 @@ title: Actions reference
 parent: "Triggers & Regex"
 grand_parent: Documentation
 nav_order: 20
-applies_to: "0.2.31"
-last_verified: 2026-12-16
+applies_to: "0.2.32"
+last_verified: 2026-12-18
 ---
 
 # Actions reference
@@ -34,7 +34,7 @@ Actions run from top to bottom in the order that you see. When the order is impo
 | List | Start and manage a list. | [List](#list) |
 | Screen Glow | Renders a glow around the main display. | [Screen Glow](#screen-glow) |
 | Clear All | Stops all active components. | [Clear All](#clear-all) |
-| Features | Features: Death Recap, or Features: Push Recap. | [Features](#features) |
+| Features | Opens a Nag feature window: Death Recap or Push Recap. | [Features](#features) |
 
 {: .note }
 Text boxes in actions accept snippets such as `{S1}`, `${Name}` and `+{Counter}`. See the [Triggers & Regex]({{ '/triggers/' | relative_url }}) section for the snippet reference. A snippet only fills in if the phrase that fired the action captured it.
@@ -231,7 +231,7 @@ Opens a Nag feature window. Select the feature in the **Feature** list. The text
 The action summary shows the feature, for example "Features: Push Recap". The action has no other settings, only **Trigger on phrase**.
 
 {: .note }
-The **Features** action is in the next pre-release after 0.2.31. In Nag 0.2.31 and older, the action type picker has **Display Death Recap** and **Display Push Recap** instead.
+The **Features** action is new in Nag 0.2.32. In Nag 0.2.31 and older, the action type picker has **Display Death Recap** and **Display Push Recap** instead.
 
 Nag ships a built-in **Push Recap** trigger. It uses **Features** with **Push Recap**, and it runs when your character does the `/em wonders who is pushing` emote. To make an in-game hotkey for it, open the three-dot menu in the **Triggers** tab. Click **Hotkeys**, then **Push Recap**. If you make your own trigger with **Push Recap** and turn it on, Nag removes the built-in copy. This occurs the next time Nag loads its triggers, so one emote does not open two windows.
 
