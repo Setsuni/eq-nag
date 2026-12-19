@@ -13,6 +13,9 @@ name: Test build
 #   eq_nag_portable-perf.exe  the same code, always timing itself; it writes
 #                             perf-report.json (tools/perf/README.md)
 #
+# Two jobs build the two portables at the same time. Then one job publishes
+# them together.
+#
 # Only people with write access to the repo can run this workflow.
 
 on:
@@ -28,12 +31,17 @@ concurrency:
   group: nag-release
 
 jobs:
-  build:
-    runs-on: windows-2022   # windows-latest has Visual Studio 2026, which node-gyp cannot use yet
+  # This job finds the version one time, so the two builds and the release use
+  # the same version.
+  version:
+    runs-on: ubuntu-latest
 
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PYTHONUTF8: 1
+
+    outputs:
+      version: ${{ steps.choose.outputs.version }}
 
     steps:
       - name: Checkout
@@ -42,42 +50,81 @@ jobs:
           fetch-depth: 0   # tags, to work out the version
 
       - name: Choose the version
+        id: choose
         shell: bash
-        run: echo "VERSION=$(python .github/scripts/nag-release.py version test | tr -d '\r')" >> "$GITHUB_ENV"
+        run: echo "version=$(python .github/scripts/nag-release.py version test)" >> "$GITHUB_OUTPUT"
 
-      # Exactly like a release build: the performance taps are removed.
+
+  build:
+    needs: version
+    runs-on: windows-2022   # windows-latest has Visual Studio 2026, which node-gyp cannot use yet
+
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - flavor: release   # the same as a release build: the build removes the performance taps
+            perf-taps: 'false'
+            file: eq_nag_portable.exe
+          - flavor: perf      # the same code, with the performance taps on by default
+            perf-taps: 'true'
+            file: eq_nag_portable-perf.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Switch the performance taps on by default
+        if: matrix.flavor == 'perf'
+        shell: bash
+        run: echo '{}' > src/electron/utilities/perf-always-on.json
+
       - name: Build the portable
         uses: ./.github/actions/build-nag
         with:
-          version: ${{ env.VERSION }}
-          perf-taps: 'false'
+          version: ${{ needs.version.outputs.version }}
+          perf-taps: ${{ matrix.perf-taps }}
           win-targets: portable
 
-      # Outside the project folder: packaging includes every file in it.
-      - name: Keep the portable
+      - name: Check the performance taps are in the perf portable
+        if: matrix.flavor == 'perf'
         shell: bash
         run: |
-          out="$(cygpath -u "$RUNNER_TEMP")/test-release"
-          mkdir -p "$out"
-          mv electron/output/eq_nag_portable.exe "$out/eq_nag_portable.exe"
-
-      # The same build again with the performance taps, switched on by default.
-      - name: Build the perf portable
-        shell: bash
-        run: |
-          git checkout -- src/electron/utilities/perf-taps.js
-          echo '{}' > src/electron/utilities/perf-always-on.json
-          rm -rf electron/output
-          npx electron-builder build --win portable --publish never
           if ! npx asar list electron/output/win-unpacked/resources/app.asar | grep -q 'perf-always-on'; then
             echo "::error::The perf portable doesn't contain the performance taps."
             exit 1
           fi
-          if npx asar list electron/output/win-unpacked/resources/app.asar | grep -qi 'eq_nag_portable'; then
-            echo "::error::The perf portable contains another portable; keep build outputs outside the project folder."
-            exit 1
-          fi
-          mv electron/output/eq_nag_portable.exe "$(cygpath -u "$RUNNER_TEMP")/test-release/eq_nag_portable-perf.exe"
+
+      - name: Rename the portable
+        shell: bash
+        run: mv electron/output/eq_nag_portable.exe "electron/output/${{ matrix.file }}"
+
+      - name: Upload the portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ matrix.flavor }}
+          path: electron/output/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 1
+
+
+  release:
+    needs: [ version, build ]
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download the portables
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/test-release
+          merge-multiple: true
 
       # A GitHub-signed record that these files were built by this workflow
       # from this commit (see "Is this download safe?" in the README).
@@ -91,8 +138,8 @@ jobs:
       - name: Create the testers-only release
         shell: bash
         run: |
-          portable="$(cygpath -u "$RUNNER_TEMP")/test-release/eq_nag_portable.exe"
-          perf="$(cygpath -u "$RUNNER_TEMP")/test-release/eq_nag_portable-perf.exe"
+          portable="$RUNNER_TEMP/test-release/eq_nag_portable.exe"
+          perf="$RUNNER_TEMP/test-release/eq_nag_portable-perf.exe"
           cat > notes.md <<EOF
           Test build for testers only. Nag won't update to it automatically.
 

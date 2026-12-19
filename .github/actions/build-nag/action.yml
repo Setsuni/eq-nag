@@ -17,13 +17,28 @@ inputs:
 runs:
   using: composite
   steps:
+    # This step does not use the npm download cache. The next step keeps
+    # node_modules, so npm ci usually does not run.
     - name: Setup Node
+      id: setup-node
       uses: actions/setup-node@v5
       with:
         node-version: 18
-        cache: npm
+
+    # npm ci installs about 1,700 packages, which takes 1 to 2 minutes. This step
+    # keeps node_modules from an earlier run. The key contains the lock file and
+    # the exact Node version. When a dependency changes, the key changes and npm ci
+    # makes a clean install. The step has no restore-keys, because the build must
+    # not use node_modules from a different lock file.
+    - name: Restore installed packages
+      id: modules-cache
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-node${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
 
     - name: Install dependencies
+      if: steps.modules-cache.outputs.cache-hit != 'true'
       shell: bash
       run: npm ci
 

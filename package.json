@@ -108,6 +108,7 @@
   "build": {
     "productName": "EQ Nag",
     "appId": "scripter.eqNotificationAgent",
+    "npmRebuild": false,
     "artifactName": "EQ-Nag-Setup-${version}.${ext}",
     "fileAssociations": [
       {
