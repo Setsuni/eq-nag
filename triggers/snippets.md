@@ -4,7 +4,7 @@ parent: "Triggers & Regex"
 grand_parent: Documentation
 nav_order: 5
 applies_to: "0.2.32"
-last_verified: 2026-12-16
+last_verified: 2026-12-18
 ---
 
 # Snippets and variables
@@ -145,7 +145,7 @@ Shown      Floor in 2m 30s
 
 {% include chip.html k="out" g="&para;" t="{L}" %} Output only.
 
-- **What it is:** The whole log line, without the `[timestamp]`. Before 0.2.32, `{L}` gave only the part that the phrase matched. To get only the part that the phrase matched, write `${0}`.
+- **What it is:** The whole log line, without the `[timestamp]`. Before 0.2.32, `{L}` gave only the part that the phrase matched. To get only the part that the phrase matched, write `${0}` in a regex phrase. In a plain-text phrase, `${0}` is the whole line, the same as `{L}`.
 - **Where you can use it:** Show text, Speak, Clipboard and the other text fields. It also works in End Early, worn-off and counter-reset phrases. Nag matches the line as literal text there. Never in a capture phrase.
 
 ```
@@ -155,7 +155,7 @@ Text       Heard: {L}
 Shown      Heard: Fizzlethorp tells you, 'need a port'
 ```
 
-To use only the part that the phrase matched, write `${0}`:
+To use only the part that the phrase matched, write `${0}`. This example phrase is a regex phrase. In a plain-text phrase, `${0}` is the whole line.
 
 ```
 Log line   Fizzlethorp tells you, 'need a port'

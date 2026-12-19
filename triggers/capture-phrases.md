@@ -4,7 +4,7 @@ parent: "Triggers & Regex"
 grand_parent: Documentation
 nav_order: 2
 applies_to: "0.2.32"
-last_verified: 2026-12-16
+last_verified: 2026-12-18
 ---
 
 # Capture phrases

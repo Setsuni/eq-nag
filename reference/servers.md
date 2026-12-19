@@ -3,8 +3,8 @@ title: Supported servers
 parent: Reference
 grand_parent: Documentation
 nav_order: 2
-applies_to: "0.2.31"
-last_verified: 2026-12-16
+applies_to: "0.2.32"
+last_verified: 2026-12-18
 ---
 
 # Supported servers
@@ -25,7 +25,7 @@ When you add a character, Nag reads the file name to find the **Service**:
 | `eqlog_Soandso_pq.proj.txt` | TAKP | `quarm` |
 
 {: .note }
-The character list in the **New Character** window shows only files that have letters alone after the second underscore, such as `testserver`. A P1999, `project1999` or Quarm file name has digits or a dot, so it is not in that list. For these, click **Select Log File** and pick the file yourself.
+The character list in the **New Character** window shows only files that have letters alone after the last underscore, such as `testserver`. A P1999, `project1999` or Quarm file name has digits or a dot, so it is not in that list. For these, click **Select Log File** and pick the file yourself.
 
 If Nag does not know the file name, it asks you for **Character name**, **Service** and **Server**. The **Service** choices are **P1999**, **Daybreak**, **TAKP** and **Other**. See [Add your first character]({{ '/get-started/first-character' | relative_url }}).
 
@@ -42,7 +42,7 @@ The **Characters** tab shows a **P1999** or **TAKP** label next to a character o
 | Healing | Counted | Not counted |
 | `/who` lines | Same reading | Same reading |
 
-The app code has no P1999 rule apart from the label. Nag reads P1999 logs the same way as Daybreak logs.
+Nag reads P1999 logs the same way as Daybreak logs.
 
 The TAKP parser leaves out healing because TAKP writes a heal message only for the player who gets the heal. It leaves out thorns because TAKP does not tell thorns damage from other spell damage.
 
